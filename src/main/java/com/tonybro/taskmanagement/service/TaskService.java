@@ -26,7 +26,7 @@ public class TaskService {
 
     @Transactional(readOnly = true)
     public TaskDTO.Response getTask(Long id) {
-        return repository.findById(id).map(TaskMapper::toTaskResponse).orElseThrow(() -> new TaskNotFoundException("Task not found with id: " + id));
+        return TaskMapper.toTaskResponse(findTaskOrThrow(id));
     }
 
     @Transactional
@@ -40,7 +40,7 @@ public class TaskService {
     @Transactional
     public TaskDTO.Response updateTask(Long id, TaskDTO.UpdateRequest request) {
 
-        Task existingTask = repository.findById(id).orElseThrow(() -> new TaskNotFoundException("Task not found with id: " + id));
+        Task existingTask = findTaskOrThrow(id);
 
         existingTask.setDescription(request.description());
         existingTask.setTitle(request.title());
@@ -48,24 +48,22 @@ public class TaskService {
             existingTask.setCompleted(request.completed());
         }
 
-        Task updated = repository.save(existingTask);
-        return TaskMapper.toTaskResponse(updated);
+        return TaskMapper.toTaskResponse(repository.save(existingTask));
     }
 
     @Transactional
     public TaskDTO.Response markCompleted(Long id) {
-        int updatedRows = repository.markTaskAsCompleted(id);
-        if (updatedRows == 0) {
-            throw new TaskNotFoundException("Task not found with id: " + id);
-        }
-        return getTask(id);
+        Task task = findTaskOrThrow(id);
+        task.setCompleted(true);
+        return TaskMapper.toTaskResponse(repository.save(task));
     }
-
 
     @Transactional
     public void deleteTask(Long id) {
-        Task task = repository.findById(id).orElseThrow(() -> new TaskNotFoundException("Task not found with id:" + id));
+        repository.delete(findTaskOrThrow(id));
+    }
 
-        repository.delete(task);
+    private Task findTaskOrThrow(Long id) {
+        return repository.findById(id).orElseThrow(() -> new TaskNotFoundException("Task not found with id:" + id));
     }
 }
