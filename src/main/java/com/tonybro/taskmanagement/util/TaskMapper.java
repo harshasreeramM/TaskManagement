@@ -20,6 +20,7 @@ public class TaskMapper {
                 task.getTitle(),
                 task.getDescription(),
                 task.isCompleted(),
-                task.getCreatedAt());
+                task.getCreatedAt(),
+                task.getUser().getUser_id());
     }
 }

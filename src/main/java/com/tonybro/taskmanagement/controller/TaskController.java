@@ -15,7 +15,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 
 @RestController
-@RequestMapping({"/api/tasks", "/api/tasks/"})
+@RequestMapping({"/api/tasks"})
 public class TaskController {
 
     private final TaskService service;
@@ -25,13 +25,15 @@ public class TaskController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<TaskDTO.Response>> getAllTasks(@PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
-        return ResponseEntity.ok(service.getAllTasks(pageable));
+    public ResponseEntity<Page<TaskDTO.Response>> getAllTasks(
+            @RequestParam Long userId,
+            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
+        return ResponseEntity.ok(service.getAllTasks(userId, pageable));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TaskDTO.Response> getTask(@PathVariable Long id) {
-        return ResponseEntity.ok(service.getTask(id));
+    public ResponseEntity<TaskDTO.Response> getTask(@PathVariable Long id, @RequestParam Long userId) {
+        return ResponseEntity.ok(service.getTask(userId, id));
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -48,18 +50,21 @@ public class TaskController {
     }
 
     @PutMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<TaskDTO.Response> updateTask(@PathVariable Long id, @Valid @RequestBody TaskDTO.UpdateRequest request) {
-        return ResponseEntity.ok(service.updateTask(id, request));
+    public ResponseEntity<TaskDTO.Response> updateTask(
+            @PathVariable Long id,
+            @RequestParam Long userId,
+            @Valid @RequestBody TaskDTO.UpdateRequest request) {
+        return ResponseEntity.ok(service.updateTask(userId, id, request));
     }
 
     @PatchMapping("/{id}/complete")
-    public ResponseEntity<TaskDTO.Response> markComplete(@PathVariable Long id) {
-        return ResponseEntity.ok(service.markCompleted(id));
+    public ResponseEntity<TaskDTO.Response> markComplete(@PathVariable Long id, @RequestParam Long userId) {
+        return ResponseEntity.ok(service.markCompleted(userId, id));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
-        service.deleteTask(id);
+    public ResponseEntity<Void> deleteTask(@PathVariable Long id, @RequestParam Long userId) {
+        service.deleteTask(userId, id);
         return ResponseEntity.noContent().build();
     }
 
